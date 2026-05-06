@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>XL Data | Jannati Cell</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: #FFFFFF; --surface: #FFF9E6; --accent: #FFD700; --primary: #FFB800;
+            --text: #4A4A4A; --shadow: rgba(255, 184, 0, 0.2);
+        }
+        [data-theme="dark"] {
+            --bg: #0F0F1A; --surface: #1B1B2F; --accent: #FFD700; --primary: #FDB813;
+            --text: #F0F0F0; --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); margin: 0; overflow-x: hidden; transition: 0.3s; }
+        
+        #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .particle { position: absolute; animation: float 6s infinite linear; opacity: 0; font-size: 1.2rem; }
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(-10vh) scale(1.2) rotate(360deg); opacity: 0; }
+        }
+
+        .app-container { width: 100%; max-width: 480px; padding: 20px; margin: 0 auto; min-height: 100vh; position: relative; z-index: 1; box-sizing: border-box; }
+
+        header h2 { font-family: 'Playfair Display', serif; font-style: italic; color: var(--primary); margin: 0; }
+        .back-btn { color: var(--text); text-decoration: none; font-size: 14px; margin-bottom: 10px; display: inline-block; font-weight: 600; }
+
+        /* Perbaikan Input Card Supaya Simetris */
+        .input-box {
+            background: var(--surface); padding: 15px; border-radius: 25px;
+            box-shadow: 0 10px 30px var(--shadow); margin-top: 15px; border: 1px solid rgba(255,215,0,0.1);
+            display: flex; justify-content: center;
+        }
+        input#phoneNum {
+            width: 100%; background: var(--bg); border: 2px solid var(--primary);
+            padding: 15px 10px; border-radius: 20px; font-size: 20px; font-weight: bold;
+            color: var(--text); outline: none; text-align: center; letter-spacing: 3px;
+            box-sizing: border-box; /* Kunci agar simetris */
+        }
+
+        .category-scroll {
+            display: flex; gap: 10px; overflow-x: auto; padding: 15px 0;
+            scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        }
+        .category-scroll::-webkit-scrollbar { display: none; }
+        .cat-btn {
+            padding: 10px 20px; border-radius: 15px; background: var(--surface);
+            border: 2px solid transparent; color: var(--text); cursor: pointer;
+            white-space: nowrap; font-size: 12px; font-weight: 700; transition: 0.3s;
+            box-shadow: 0 5px 10px var(--shadow);
+        }
+        .cat-btn.active { border-color: var(--primary); background: var(--bg); transform: translateY(-3px); }
+
+        /* List Paket yang Lebih Informatif */
+        .package-list { display: flex; flex-direction: column; gap: 12px; margin-top: 5px; padding-bottom: 140px; }
+        .package-card {
+            background: var(--surface); padding: 15px 20px; border-radius: 22px;
+            border: 2px solid transparent; cursor: pointer; transition: 0.2s;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+        .package-card.selected { border-color: var(--primary); background: var(--bg); border-style: solid; }
+        
+        .pkg-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+        .pkg-main { font-weight: 800; font-size: 14px; color: var(--text); } /* Kuota & Hari */
+        .pkg-sub { font-size: 10px; opacity: 0.6; font-weight: 400; } /* Kode & Nama Paket */
+        .pkg-price { color: var(--primary); font-weight: 800; font-size: 16px; white-space: nowrap; }
+
+        .action-area {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px; background: var(--bg);
+            padding: 20px; border-top-left-radius: 30px; border-top-right-radius: 30px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px;
+            box-shadow: 0 -10px 30px var(--shadow); box-sizing: border-box; z-index: 100;
+        }
+        .btn-pay {
+            padding: 15px; border: none; border-radius: 18px; font-weight: bold;
+            color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-family: 'Poppins', sans-serif; font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div id="particles"></div>
+    <div class="app-container">
+        <header>
+            <a href="data.html" class="back-btn"><i class="fa-solid fa-chevron-left"></i> Kembali</a>
+            <h2>XL Axiata</h2>
+            <p style="font-size: 11px; opacity: 0.7; margin: 0;">Pilih paket data favoritmu</p>
+        </header>
+
+        <div class="input-box">
+            <input type="tel" id="phoneNum" placeholder="08xx....">
+        </div>
+
+        <div class="category-scroll">
+            <div class="cat-btn active" onclick="render('BEBAS', this)">Bebas Puas</div>
+            <div class="cat-btn" onclick="render('HARIAN', this)">Paket Harian</div>
+            <div class="cat-btn" onclick="render('MINI', this)">Flex Mini</div>
+            <div class="cat-btn" onclick="render('AKRAB', this)">Paket Akrab</div>
+            <div class="cat-btn" onclick="render('DUAHARI', this)">2 Hari</div>
+        </div>
+
+        <div class="package-list" id="pkgList"></div>
+
+        <div class="action-area">
+            <button class="btn-pay" style="background: #25D366;" onclick="order('TUNAI')">
+                <i class="fa-solid fa-money-bill-wave"></i> TUNAI
+            </button>
+            <button class="btn-pay" style="background: #0061ff;" onclick="order('QRIS')">
+                <i class="fa-solid fa-qrcode"></i> QRIS
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+
+        const db = {
+            BEBAS: [
+                {n:"XLB3P3 - Bebas Puas 3k 1,5GB - 3GB 3Hari", p:"15.400"}, {n:"XLB5P3 - Bebas Puas 5k 5,4GB - 9GB 3Hari", p:"17.995"},
+                {n:"XLB3P4 - Bebas Puas 3k 2GB - 4GB 4Hari", p:"15.694"}, {n:"XLB5P4 - Bebas Puas 5k 7,2GB - 12GB 4Hari", p:"24.210"},
+                {n:"XLB3P5 - Bebas Puas 3k 2,5GB - 5GB 5Hari", p:"18.780"}, {n:"XLB5P5 - Bebas Puas 5k 9GB - 15GB 5Hari", p:"29.425"},
+                {n:"XLB2P6 - Bebas Puas 2k 1,5GB - 2,4GB 6Hari", p:"15.693"}, {n:"XLB3P6 - Bebas Puas 3k 3GB - 6GB 6Hari", p:"21.866"},
+                {n:"XLB5P6 - Bebas Puas 5k 10,8GB - 18GB 6Hari", p:"34.640"}, {n:"XLB2P7 - Bebas Puas 2k 1,75GB - 2,8GB 7Hari", p:"17.750"},
+                {n:"XLB3P7 - Bebas Puas 3k 3,5GB - 7GB 7Hari", p:"23.952"}, {n:"XLB5P7 - Bebas Puas 5k 12,6GB - 21GB 7Hari", p:"38.855"},
+                {n:"XLB2P8 - Bebas Puas 2k 2GB - 3,2GB 8Hari", p:"18.807"}, {n:"XLB3P8 - Bebas Puas 3k 4GB - 8GB 8Hari", p:"28.038"},
+                {n:"XLB5P8 - Bebas Puas 5k 14,4GB - 24GB 8Hari", p:"45.070"}, {n:"XLB2P9 - Bebas Puas 2k 2,25GB - 3,6GB 9Hari", p:"21.865"},
+                {n:"XLB3P9 - Bebas Puas 3k 4,5GB - 9GB 9Hari", p:"30.124"}, {n:"XLB5P9 - Bebas Puas 5k 16,2GB - 27GB 9Hari", p:"50.285"},
+                {n:"XLB2P10 - Bebas Puas 2k 2,5GB - 4GB 10Hari", p:"23.922"}, {n:"XLB3P10 - Bebas Puas 3k 5GB - 10GB 10Hari", p:"34.210"},
+                {n:"XLB5P10 - Bebas Puas 5k 18GB - 30GB 10Hari", p:"55.500"}, {n:"XLB2P11 - Bebas Puas 2k 2,75GB - 4,4GB 11Hari", p:"24.979"},
+                {n:"XLB3P11 - Bebas Puas 3k 5,5GB - 11GB 11Hari", p:"36.296"}, {n:"XLB5P11 - Bebas Puas 5k 19,8GB - 33GB 11Hari", p:"60.715"},
+                {n:"XLB2P12 - Bebas Puas 2k 3GB - 4,8GB 12Hari", p:"27.036"}, {n:"XLB3P12 - Bebas Puas 3k 6GB - 12GB 12Hari", p:"40.382"},
+                {n:"XLB5P12 - Bebas Puas 5k 21,6GB - 36GB 12Hari", p:"64.930"}, {n:"XLB2P13 - Bebas Puas 2k 3,25GB - 5,2GB 13Hari", p:"29.093"},
+                {n:"XLB3P13 - Bebas Puas 3k 6,5GB - 13GB 13Hari", p:"42.468"}, {n:"XLB5P13 - Bebas Puas 5k 23,4GB - 39GB 13Hari", p:"70.145"},
+                {n:"XLB2P14 - Bebas Puas 2k 3,5GB - 5,6GB 14Hari", p:"31.150"}, {n:"XLB3P14 - Bebas Puas 3k 7GB - 14GB 14Hari", p:"45.550"},
+                {n:"XLB5P14 - Bebas Puas 5k 25,2GB - 42GB 14Hari", p:"75.360"}, {n:"XLB2P15 - Bebas Puas 2k 3,75GB - 6GB 15Hari", p:"33.208"},
+                {n:"XLB3P15 - Bebas Puas 3k 7,5GB - 15GB 15Hari", p:"48.640"}, {n:"XLB5P15 - Bebas Puas 5k 27GB - 45GB 15Hari", p:"80.575"},
+                {n:"XLB2P16 - Bebas Puas 2k 4GB - 6,4GB 16Hari", p:"36.265"}, {n:"XLB3P16 - Bebas Puas 3k 8GB - 16GB 16Hari", p:"52.726"},
+                {n:"XLB5P16 - Bebas Puas 5k 28,8GB - 48GB 16Hari", p:"86.790"}, {n:"XLB2P17 - Bebas Puas 2k 4,25GB - 6,8GB 17Hari", p:"37.322"},
+                {n:"XLB3P17 - Bebas Puas 3k 8,5GB - 17GB 17Hari", p:"55.812"}, {n:"XLB5P17 - Bebas Puas 5k 30,6GB - 51GB 17Hari", p:"92.005"},
+                {n:"XLB2P18 - Bebas Puas 2k 4,5GB - 7,2GB 18Hari", p:"39.379"}, {n:"XLB3P18 - Bebas Puas 3k 9GB - 18GB 18Hari", p:"58.898"},
+                {n:"XLB5P18 - Bebas Puas 5k 32,4GB - 54GB 18Hari", p:"97.220"}, {n:"XLB2P19 - Bebas Puas 2k 4,75GB - 7,6GB 19Hari", p:"42.436"},
+                {n:"XLB3P19 - Bebas Puas 3k 9,5GB - 19GB 19Hari", p:"61.984"}, {n:"XLB5P19 - Bebas Puas 5k 34,2GB - 57GB 19Hari", p:"103.435"},
+                {n:"XLB2P20 - Bebas Puas 2k 5GB - 8GB 20Hari", p:"45.493"}, {n:"XLB3P20 - Bebas Puas 3k 10GB - 20GB 20Hari", p:"65.070"},
+                {n:"XLB5P20 - Bebas Puas 5k 36GB - 60GB 20Hari", p:"107.650"}, {n:"XLB2P21 - Bebas Puas 2k 5,25GB - 8,4GB 21Hari", p:"46.551"},
+                {n:"XLB3P21 - Bebas Puas 3k 10,5GB - 21GB 21Hari", p:"68.156"}, {n:"XLB5P21 - Bebas Puas 5k 37,8GB - 63GB 21Hari", p:"112.865"},
+                {n:"XLB2P22 - Bebas Puas 2k 5,5GB - 8,8GB 22Hari", p:"48.608"}, {n:"XLB3P22 - Bebas Puas 3k 11GB - 22GB 22Hari", p:"70.242"},
+                {n:"XLB5P22 - Bebas Puas 5k 39,6GB - 66GB 22Hari", p:"118.080"}, {n:"XLB2P23 - Bebas Puas 2k 5,75GB - 9,2GB 23Hari", p:"50.665"},
+                {n:"XLB3P23 - Bebas Puas 3k 11,5GB - 23GB 23Hari", p:"74.328"}, {n:"XLB5P23 - Bebas Puas 5k 41,4GB - 69GB 23Hari", p:"123.295"},
+                {n:"XLB2P24 - Bebas Puas 2k 6GB - 9,6GB 24Hari", p:"52.722"}, {n:"XLB3P24 - Bebas Puas 3k 12GB - 24GB 24Hari", p:"76.414"},
+                {n:"XLB5P24 - Bebas Puas 5k 43,2GB - 72GB 24Hari", p:"128.510"}, {n:"XLB2P25 - Bebas Puas 2k 6,25GB - 10GB 25Hari", p:"55.779"},
+                {n:"XLB3P25 - Bebas Puas 3k 12,5GB - 25GB 25Hari", p:"80.500"}, {n:"XLB5P25 - Bebas Puas 5k 45GB - 75GB 25Hari", p:"133.725"},
+                {n:"XLB2P26 - Bebas Puas 2k 6,5GB - 10,4GB 26Hari", p:"56.836"}, {n:"XLB3P26 - Bebas Puas 3k 13GB - 26GB 26Hari", p:"83.586"},
+                {n:"XLB5P26 - Bebas Puas 5k 46,8GB - 78GB 26Hari", p:"138.940"}, {n:"XLB2P27 - Bebas Puas 2k 6,75GB - 10,8GB 27Hari", p:"58.894"},
+                {n:"XLB3P27 - Bebas Puas 3k 13,5GB - 27GB 27Hari", p:"86.672"}, {n:"XLB5P27 - Bebas Puas 5k 48,6GB - 81GB 27Hari", p:"143.155"},
+                {n:"XLB2P28 - Bebas Puas 2k 7GB - 11,2GB 28Hari", p:"60.951"}, {n:"XLB3P28 - Bebas Puas 3k 14GB - 28GB 28Hari", p:"88.758"},
+                {n:"XLB5P28 - Bebas Puas 5k 50,4GB - 84GB 28Hari", p:"150.370"}, {n:"XLB2P29 - Bebas Puas 2k 7,25GB - 11,6GB 29Hari", p:"63.008"},
+                {n:"XLB3P29 - Bebas Puas 3k 14,5GB - 29GB 29Hari", p:"92.840"}, {n:"XLB5P29 - Bebas Puas 5k 52,2GB - 87GB 29Hari", p:"155.585"},
+                {n:"XLB2P30 - Bebas Puas 2k 7,5GB - 12GB 30Hari", p:"65.065"}, {n:"XLB3P30 - Bebas Puas 3k 15GB - 30GB 30Hari", p:"96.930"},
+                {n:"XLB5P30 - Bebas Puas 5k 54GB - 90GB 30Hari", p:"160.800"}
+            ],
+            HARIAN: [
+                {n:"XPHL3 - Paket Harian L (4.5GB - 6.5GB) 3 Hari", p:"17.210"}, {n:"XPHL5 - Paket Harian L (5.5GB - 8.5GB) 5 Hari", p:"21.800"},
+                {n:"XPHM5 - Paket Harian M (3GB - 5GB) 5 Hari", p:"20.800"}, {n:"XPHS5 - Paket Harian S (2GB - 3.5GB) 5 Hari", p:"16.300"},
+                {n:"XPHL7 - Paket Harian L (6.5GB - 11.5GB) 7 Hari", p:"30.850"}, {n:"XPHM7 - Paket Harian M (4.5GB - 7.5GB) 7 Hari", p:"23.850"},
+                {n:"XPHS7 - Paket Harian S (3GB - 5.5GB) 7 Hari", p:"20.100"}, {n:"XPHXL7 - Paket Harian XL (12GB - 20GB) 7 Hari", p:"35.850"},
+                {n:"XPHM10 - Paket Harian M (3.5GB - 9GB) 10 Hari", p:"25.950"}, {n:"XPHS10 - Paket Harian S (2.5GB - 6.5GB) 10 Hari", p:"21.100"}
+            ],
+            MINI: [
+                {n:"XFM3G1 - Flex Mini 3GB, 1hr", p:"8.850"}, {n:"XFM10G1 - Flex Mini 10GB, 1hr", p:"12.150"},
+                {n:"XFM4G3 - Flex Mini 4GB, 3hr", p:"14.400"}, {n:"XFM6G3 - Flex Mini 6GB, 3hr", p:"16.200"},
+                {n:"XFM4G7 - Flex Mini 4GB, 7hr", p:"17.350"}, {n:"XFM6G7 - Flex Mini 6GB, 7hr", p:"21.850"},
+                {n:"XFM3G14 - Flex Mini 3GB, 14hr", p:"21.350"}, {n:"XFM20G3 - Flex Mini 20GB, 3hr", p:"22.700"},
+                {n:"XFM10G7 - Flex Mini 10GB, 7hr", p:"26.850"}, {n:"XFM8G14 - Flex Mini 8GB, 14hr", p:"30.350"},
+                {n:"XFM20G7 - Flex Mini 20GB, 7hr", p:"31.850"}, {n:"XFM15G14 - Flex Mini 15GB, 14hr", p:"40.350"},
+                {n:"XFM40G7 - Flex Mini 40GB, 7hr", p:"42.850"}, {n:"XFM30G14 - Flex Mini 30GB, 14hr", p:"50.350"},
+                {n:"XFM75G7 - Flex Mini 75GB, 7hr", p:"51.850"}, {n:"XFM75G14 - Flex Mini 75GB, 14hr", p:"75.350"},
+                {n:"XFM150G14 - Flex Mini 150GB, 14hr", p:"100.350"}
+            ],
+            AKRAB: [
+                {n:"XDAS - PAKET AKRAB S 10GB, 30HR", p:"65.470"}, {n:"XDAM - PAKET AKRAB M 25GB, 30HR", p:"120.350"},
+                {n:"XDAL - PAKET AKRAB L 45GB, 30HR", p:"196.350"}, {n:"XDAXL - PAKET AKRAB XL 80GB, 30HR", p:"303.350"},
+                {n:"XDAXXL - PAKET AKRAB XXL 160GB, 30HR", p:"486.350"}
+            ],
+            DUAHARI: [
+                {n:"XDB3 - Kuota 3GB 2Hari", p:"12.250"}, {n:"XD3H2 - Hotrod 3GB 2 Hari", p:"12.050"}
+            ]
+        };
+
+        let selected = null;
+
+        // Fungsi Memecah Teks Paket (Parsing)
+        function parsePacket(text) {
+            let split = text.split(" - ");
+            let code = split[0];
+            let details = split[1] || "";
+            
+            // Mencari bagian kuota/hari (Contoh: "1,5GB - 3GB 3Hari")
+            let mainInfo = details;
+            let subInfo = code + " " + (details.split(/[0-9]/)[0] || "");
+
+            return { main: mainInfo, sub: code };
+        }
+
+        function render(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const list = document.getElementById('pkgList');
+            
+            list.innerHTML = db[cat].map(item => {
+                const info = parsePacket(item.n);
+                return `
+                <div class="package-card" onclick="select(this, '${item.n}', '${item.p}')">
+                    <div class="pkg-info">
+                        <div class="pkg-main">${info.main}</div>
+                        <div class="pkg-sub">${info.sub}</div>
+                    </div>
+                    <div class="pkg-price">Rp ${item.p}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function select(el, name, price) {
+            document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selected = {name, price};
+        }
+
+        function order(met) {
+            const num = document.getElementById('phoneNum').value;
+            if(!num || !selected) return alert('Lengkapi Nomor & Paket!');
+            const msg = `*ORDER XL DATA*\nNo: ${num}\nPaket: ${selected.name}\nHarga: Rp ${selected.price}\nBayar: ${met}`;
+            window.location.href = `https://wa.me/6282234600419?text=${encodeURIComponent(msg)}`;
+        }
+
+        function createParticle() {
+            const container = document.getElementById('particles');
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            p.innerText = isDark ? ["✨", "🌑", "☁️"][Math.floor(Math.random()*3)] : ["⚡", "☀️", "⭐"][Math.floor(Math.random()*3)];
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            container.appendChild(p);
+            setTimeout(() => p.remove(), 6000);
+        }
+        setInterval(createParticle, 700);
+        window.onload = () => render('BEBAS', document.querySelector('.cat-btn'));
+    </script>
+</body>
+</html>

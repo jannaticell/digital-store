@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Coming Soon | Jannati Cell</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: #FFFFFF; --surface: #FFF9E6; --accent: #FFD700; --primary: #FFB800;
+            --text: #4A4A4A; --shadow: rgba(255, 184, 0, 0.2);
+        }
+        [data-theme="dark"] {
+            --bg: #0F0F1A; --surface: #1B1B2F; --accent: #FFD700; --primary: #FDB813;
+            --text: #F0F0F0; --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            margin: 0; 
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: 0.3s; 
+        }
+        
+        #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .particle { position: absolute; animation: float 6s infinite linear; opacity: 0; font-size: 1.2rem; }
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(-10vh) scale(1.2) rotate(360deg); opacity: 0; }
+        }
+
+        .maintenance-container {
+            text-align: center;
+            z-index: 1;
+            padding: 30px;
+            background: var(--surface);
+            border-radius: 30px;
+            box-shadow: 0 15px 35px var(--shadow);
+            max-width: 350px;
+            width: 80%;
+            border: 1px solid rgba(255,215,0,0.2);
+        }
+
+        .icon-box {
+            font-size: 50px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            animation: gear-spin 4s infinite linear;
+        }
+
+        @keyframes gear-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h1 { font-family: 'Playfair Display', serif; font-style: italic; margin: 0; font-size: 28px; }
+        p { font-size: 14px; opacity: 0.8; margin-top: 10px; line-height: 1.6; }
+
+        .btn-back {
+            margin-top: 25px;
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+        .btn-back:hover { transform: translateY(-3px); box-shadow: 0 5px 15px var(--shadow); }
+    </style>
+</head>
+<body>
+    <div id="particles"></div>
+
+    <div class="maintenance-container">
+        <div class="icon-box">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+        </div>
+        <h1>Coming Soon</h1>
+        <p>Halaman ini sedang dalam perbaikan untuk meningkatkan layanan kami.</p>
+        <a href="index.html" class="btn-back">KEMBALI KE BERANDA</a>
+    </div>
+
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+
+        function createParticle() {
+            const container = document.getElementById('particles');
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            p.innerText = isDark ? ["✨", "🌑", "☁️"][Math.floor(Math.random()*3)] : ["⚡", "☀️", "⭐"][Math.floor(Math.random()*3)];
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            container.appendChild(p);
+            setTimeout(() => p.remove(), 6000);
+        }
+        setInterval(createParticle, 700);
+    </script>
+</body>
+</html>

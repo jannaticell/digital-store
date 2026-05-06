@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pilih Operator | Jannati Cell</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: #FFFFFF; --surface: #FFF9E6; --accent: #FFD700; --primary: #FFB800;
+            --text: #4A4A4A; --shadow: rgba(255, 184, 0, 0.15);
+        }
+        [data-theme="dark"] {
+            --bg: #0F0F1A; --surface: #1B1B2F; --accent: #FFD700; --primary: #FDB813;
+            --text: #F0F0F0; --shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); margin: 0; overflow-x: hidden; transition: 0.3s; }
+        
+        #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .particle { position: absolute; animation: float 6s infinite linear; opacity: 0; font-size: 1.2rem; }
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(-10vh) scale(1.2) rotate(360deg); opacity: 0; }
+        }
+
+        .app-container { width: 100%; max-width: 480px; padding: 20px; margin: 0 auto; min-height: 100vh; position: relative; z-index: 1; }
+
+        header { margin-bottom: 20px; }
+        header .back-btn { color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600; display: inline-block; margin-bottom: 10px; }
+        header h2 { font-family: 'Playfair Display', serif; font-style: italic; color: var(--primary); margin: 0; font-size: 28px; }
+
+        .search-box { position: relative; margin-bottom: 25px; }
+        .search-box input {
+            width: 100%; padding: 15px 20px 15px 45px; border-radius: 20px;
+            border: 2px solid var(--primary); background: var(--surface);
+            color: var(--text); font-family: 'Poppins', sans-serif;
+            font-size: 14px; outline: none; box-sizing: border-box;
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+        .search-box i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--primary); }
+
+        .op-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .op-card {
+            background: var(--surface); border-radius: 25px; padding: 20px 10px;
+            text-align: center; text-decoration: none; color: var(--text);
+            border: 2px solid transparent; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 20px var(--shadow); display: flex;
+            flex-direction: column; align-items: center; gap: 10px;
+        }
+
+        .op-card:active { transform: scale(0.92); }
+
+        .logo-wrapper {
+            width: 60px; height: 60px; background: white; border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            padding: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .op-card img { width: 100%; height: 100%; object-fit: contain; }
+        .op-name { font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
+        
+        .card-xl { border-bottom: 5px solid #00439c; }
+        .card-tsel { border-bottom: 5px solid #ed1c24; }
+        .card-isat { border-bottom: 5px solid #ffcc00; }
+        .card-axis { border-bottom: 5px solid #552a86; }
+        .card-smart { border-bottom: 5px solid #e6007e; }
+        .card-three { border-bottom: 5px solid #000000; }
+    </style>
+</head>
+<body>
+    <div id="particles"></div>
+    <div class="app-container">
+        <header>
+            <a href="index.html" class="back-btn"><i class="fa-solid fa-chevron-left"></i> Kembali</a>
+            <h2>Paket Data</h2>
+        </header>
+
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="opSearch" placeholder="Cari operator (XL, Tsel...)" onkeyup="searchOp()">
+        </div>
+
+        <div class="op-grid" id="opGrid">
+            <a href="xl.html" class="op-card card-xl" data-name="xl axiata">
+                <div class="logo-wrapper"><img src="xl.png"></div>
+                <span class="op-name">XL AXIATA</span>
+            </a>
+            <a href="telkomsel.html" class="op-card card-tsel" data-name="telkomsel">
+                <div class="logo-wrapper"><img src="tsel.png"></div>
+                <span class="op-name">TELKOMSEL</span>
+            </a>
+            <a href="indosat.html" class="op-card card-isat" data-name="indosat ooredoo hutchison">
+                <div class="logo-wrapper"><img src="isat.png"></div>
+                <span class="op-name">INDOSAT</span>
+            </a>
+            <a href="axis.html" class="op-card card-axis" data-name="axis">
+                <div class="logo-wrapper"><img src="axis.png"></div>
+                <span class="op-name">AXIS</span>
+            </a>
+            <a href="smartfren.html" class="op-card card-smart" data-name="smartfren">
+                <div class="logo-wrapper"><img src="smart.png"></div>
+                <span class="op-name">SMARTFREN</span>
+            </a>
+            <a href="three.html" class="op-card card-three" data-name="three 3">
+                <div class="logo-wrapper"><img src="three.png"></div>
+                <span class="op-name">THREE (3)</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+
+        function searchOp() {
+            let input = document.getElementById('opSearch').value.toLowerCase();
+            let cards = document.getElementsByClassName('op-card');
+            for (let i = 0; i < cards.length; i++) {
+                let name = cards[i].getAttribute('data-name');
+                cards[i].style.display = name.includes(input) ? "flex" : "none";
+            }
+        }
+
+        function createParticle() {
+            const container = document.getElementById('particles');
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const icons = isDark ? ["✨", "☁️", "🌑"] : ["⚡", "⭐", "☀️"];
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            container.appendChild(p);
+            setTimeout(() => p.remove(), 6000);
+        }
+        setInterval(createParticle, 700);
+    </script>
+</body>
+</html>

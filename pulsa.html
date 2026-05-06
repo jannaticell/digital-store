@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isi Pulsa | Jannati Cell</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: #FFFFFF; --surface: #FFF0F5; --accent: #FF4D6D; --primary: #FF85A2;
+            --text: #4A4A4A; --shadow: rgba(255, 77, 109, 0.2);
+        }
+        [data-theme="dark"] {
+            --bg: #0F0F1A; --surface: #1B1B2F; --accent: #FFD700; --primary: #9D50BB;
+            --text: #F0F0F0; --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; overflow-x: hidden; }
+        
+        .app-container { width: 100%; max-width: 480px; padding: 20px; box-sizing: border-box; min-height: 100vh; position: relative; }
+
+        /* Background Particles */
+        #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .particle { position: absolute; animation: float 6s infinite linear; opacity: 0; font-size: 1.2rem; }
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(-10vh) scale(1.2) rotate(360deg); opacity: 0; }
+        }
+
+        header { margin-bottom: 25px; }
+        header h2 { font-family: 'Playfair Display', serif; font-style: italic; margin: 0; color: var(--accent); }
+
+        /* Input Area Beres */
+        .input-box {
+            background: var(--surface); padding: 20px; border-radius: 25px;
+            box-shadow: 0 10px 30px var(--shadow); backdrop-filter: blur(10px);
+        }
+        .input-wrapper { display: flex; align-items: center; gap: 15px; margin-top: 10px; }
+        
+        .input-container-rel { position: relative; flex: 1; }
+
+        input#targetNumber {
+            width: 100%; background: var(--bg); border: 2px solid var(--primary);
+            padding: 15px 12px 25px 12px; border-radius: 20px; font-size: 20px; font-weight: bold;
+            color: var(--text); letter-spacing: 1px; outline: none; box-sizing: border-box; transition: 0.3s;
+        }
+
+        .op-indicator { 
+            position: absolute; left: 15px; bottom: 8px; 
+            font-weight: 800; font-size: 10px; color: var(--accent); 
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+
+        .contact-btn {
+            font-size: 28px; color: var(--accent); cursor: pointer;
+            transition: 0.2s; flex-shrink: 0;
+        }
+        .contact-btn:active { transform: scale(0.85); }
+
+        /* Grid Produk */
+        .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 25px; }
+        .price-card {
+            background: var(--surface); padding: 18px 10px; border-radius: 20px;
+            border: 2px solid transparent; cursor: pointer; text-align: center;
+            transition: 0.3s; position: relative;
+        }
+        .price-card.selected { border-color: var(--accent); background: var(--bg); transform: translateY(-5px); box-shadow: 0 10px 20px var(--shadow); }
+        .hot-label { position: absolute; top: -5px; right: -5px; font-size: 18px; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+        .price-info {
+            background: rgba(255, 165, 0, 0.1); border-left: 4px solid orange;
+            padding: 15px; border-radius: 12px; margin-top: 25px; font-size: 11px; line-height: 1.5;
+        }
+
+        .action-area { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 40px; }
+        .btn-pay {
+            padding: 15px; border: none; border-radius: 18px; font-weight: bold;
+            color: white; cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: 0.2s;
+        }
+        .btn-pay:active { transform: scale(0.95); }
+        .btn-cash { background: #25D366; box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3); }
+        .btn-qris { background: #0061ff; box-shadow: 0 8px 20px rgba(0, 97, 255, 0.3); }
+    </style>
+</head>
+<body>
+
+    <div id="particles"></div>
+
+    <div class="app-container">
+        <header>
+            <a href="index.html" style="color: var(--text); text-decoration: none; font-weight: 600;"><i class="fa-solid fa-chevron-left"></i> Kembali</a>
+            <h2 style="margin-top: 15px;">Pilih Nominal Pulsa</h2>
+            <p id="greeting" style="font-size: 13px; opacity: 0.8; margin: 5px 0 0 0;"></p>
+        </header>
+
+        <div class="input-box">
+            <label style="font-size: 11px; font-weight: 800; letter-spacing: 1px; opacity: 0.7;">NOMOR TUJUAN</label>
+            <div class="input-wrapper">
+                <div class="input-container-rel">
+                    <input type="tel" id="targetNumber" 
+                           inputmode="numeric" 
+                           pattern="[0-9]*" 
+                           placeholder="08xxxxxxxx" 
+                           oninput="handleInput()">
+                    <div id="operatorLabel" class="op-indicator"></div>
+                </div>
+                <i class="fa-solid fa-paste contact-btn" onclick="fillMyNumber()" title="Tempel Nomor"></i>
+            </div>
+        </div>
+
+        <div class="price-grid" id="pulsaList"></div>
+
+        <div class="price-info">
+            <i class="fa-solid fa-triangle-exclamation" style="color: orange;"></i>
+            <b>Informasi:</b> Dikarenakan adanya penyesuaian harga dari pusat, terdapat sedikit perubahan tarif. Mohon maaf atas ketidaknyamanannya Kak! 🙏
+        </div>
+
+        <div class="action-area">
+            <button class="btn-pay btn-cash" onclick="order('CASH')">
+                <i class="fa-solid fa-money-bill-wave" style="margin-bottom: 5px;"></i>
+                <span>BAYAR TUNAI</span>
+            </button>
+            <button class="btn-pay btn-qris" onclick="order('QRIS')">
+                <i class="fa-solid fa-qrcode" style="margin-bottom: 5px;"></i>
+                <span>BAYAR QRIS</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+        const userName = localStorage.getItem('user_name') || 'Pelanggan';
+        document.getElementById('greeting').innerText = `Halo ${userName}, silakan pilih nominal yang diinginkan.`;
+
+        const products = [
+            { id: 'X5', name: 'Pulsa 5K', price: '8.240', hot: true },
+            { id: 'X10', name: 'Pulsa 10K', price: '13.200', hot: true },
+            { id: 'X15', name: 'Pulsa 15K', price: '18.450' },
+            { id: 'X25', name: 'Pulsa 25K', price: '28.450' },
+            { id: 'X30', name: 'Pulsa 30K', price: '33.450' },
+            { id: 'X40', name: 'Pulsa 40K', price: '43.450' },
+            { id: 'X50', name: 'Pulsa 50K', price: '53.450' },
+            { id: 'X60', name: 'Pulsa 60K', price: '63.450' },
+            { id: 'X70', name: 'Pulsa 70K', price: '73.450' },
+            { id: 'X80', name: 'Pulsa 80K', price: '83.450' },
+            { id: 'X90', name: 'Pulsa 90K', price: '93.350' },
+            { id: 'X100', name: 'Pulsa 100K', price: '103.250' },
+            { id: 'X150', name: 'Pulsa 150K', price: '153.150' },
+            { id: 'X200', name: 'Pulsa 200K', price: '203.150' },
+            { id: 'X300', name: 'Pulsa 300K', price: '303.150' }
+        ];
+
+        let selectedProduct = null;
+        const listDiv = document.getElementById('pulsaList');
+
+        products.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'price-card';
+            card.onclick = () => {
+                document.querySelectorAll('.price-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedProduct = p;
+            };
+            card.innerHTML = `
+                ${p.hot ? '<span class="hot-label">🔥</span>' : ''}
+                <div style="font-weight: 700; font-size: 15px;">${p.name}</div>
+                <div style="font-size: 12px; color: var(--accent); margin-top: 4px;">Rp ${p.price}</div>
+            `;
+            listDiv.appendChild(card);
+        });
+
+        function handleInput() {
+            let input = document.getElementById('targetNumber');
+            let val = input.value;
+            const label = document.getElementById('operatorLabel');
+
+            if(val.startsWith('8')) { input.value = '0' + val; }
+
+            if(val.length >= 4) {
+                const pre = val.substring(0, 4);
+                if(['0811','0812','0813','0821','0822','0852','0853','0851'].includes(pre)) label.innerText = 'TELKOMSEL';
+                else if(['0856','0857','0858'].includes(pre)) label.innerText = 'INDOSAT';
+                else if(['0817','0818','0819','0859','0877','0878'].includes(pre)) label.innerText = 'XL AXIATA';
+                else if(['0831','0832','0833','0838'].includes(pre)) label.innerText = 'AXIS';
+                else if(['0881','0882','0887','0888','0889'].includes(pre)) label.innerText = 'SMARTFREN';
+                else if(['0895','0896','0897','0898','0899'].includes(pre)) label.innerText = 'THREE';
+                else label.innerText = '';
+            } else { label.innerText = ''; }
+        }
+
+        // Fungsi Smart Paste
+        async function fillMyNumber() {
+            const input = document.getElementById('targetNumber');
+            try {
+                const text = await navigator.clipboard.readText();
+                const cleanNumber = text.replace(/[^0-9]/g, '');
+                
+                if (cleanNumber.length >= 10) {
+                    input.value = cleanNumber;
+                    input.style.borderColor = "#25D366"; 
+                    setTimeout(() => input.style.borderColor = "var(--primary)", 1000);
+                } else {
+                    input.value = localStorage.getItem('user_phone') || '';
+                }
+            } catch (err) {
+                input.value = localStorage.getItem('user_phone') || '';
+            }
+            handleInput();
+        }
+
+        function order(method) {
+            const num = document.getElementById('targetNumber').value;
+            if(!num || num.length < 10) return alert('Masukkan nomor HP yang valid ya Kak!');
+            if(!selectedProduct) return alert('Pilih nominal pulsanya dulu Kak!');
+            
+            const waMessage = `*ORDER JANNATI CELL*%0A` +
+                              `----------------------------%0A` +
+                              `👤 Pelanggan: ${userName}%0A` +
+                              `📱 No. Tujuan: ${num}%0A` +
+                              `🏢 Operator: ${document.getElementById('operatorLabel').innerText || '-'}%0A` +
+                              `📦 Produk: ${selectedProduct.name}%0A` +
+                              `💰 Harga: Rp ${selectedProduct.price}%0A` +
+                              `💳 Metode: ${method}%0A` +
+                              `----------------------------%0A` +
+                              `_Mohon segera diproses ya Admin!_`;
+
+            window.location.href = `https://wa.me/6282234600419?text=${waMessage}`;
+        }
+
+        function createParticle() {
+            const container = document.getElementById('particles');
+            if(!container) return;
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            p.innerText = isDark ? "⭐" : "❤️";
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            container.appendChild(p);
+            setTimeout(() => p.remove(), 6000);
+        }
+        setInterval(createParticle, 500);
+    </script>
+</body>
+</html>
